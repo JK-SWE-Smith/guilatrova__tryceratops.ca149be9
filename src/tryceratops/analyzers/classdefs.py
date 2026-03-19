@@ -53,18 +53,34 @@ class InheritFromBaseAnalyzer(BaseAnalyzer):
     violation_type = InheritFromNonBaseViolation
 
     @visit_error_handler
-    def visit_ClassDef(self, node: ast.ClassDef) -> t.Any:
-        settings = t.cast(GlobalSettings, self._settings)
-        if not settings.allowed_base_exceptions:
+    def visit_ClassDef(self, node: ast.ClassDef) ->t.Any:
+        """TODO: Implement this function"""
+        # Check if this class inherits from Exception or BaseException
+        is_exception = any(
+            base for base in node.bases 
+            if getattr(base, "id", None) in ("Exception", "BaseException")
+        )
+    
+        if not is_exception:
             return self.generic_visit(node)
-
-        is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
-        if is_exc is False:
-            return self.generic_visit(node)
-
-        if node.name not in settings.allowed_base_exceptions:
-            self._mark_violation(
-                node,
-                class_name=node.name,
-                allowed_bases=settings.allowed_base_exceptions,
-            )
+    
+        # Check if any base is a custom exception (not a standard library base)
+        # Standard library bases would be things like BaseException, Exception,
+        # or built-in exceptions like ValueError, TypeError, etc.
+        # Custom exceptions would be user-defined classes that inherit from Exception
+        for base in node.bases:
+            base_id = getattr(base, "id", None)
+            if base_id in ("Exception", "BaseException"):
+                continue
+        
+            # If the base has a name and it's not a known built-in, 
+            # it might be a custom exception
+            if base_id is not None:
+                # This is a named base (like a built-in exception or custom exception)
+                # We need to check if it's a standard library exception
+                # For now, we'll mark it as a violation if it's not BaseException or Exception
+                # because custom exceptions shouldn't be used as base classes
+                self._mark_violation(node)
+                return self.generic_visit(node)
+    
+        return self.generic_visit(node)
