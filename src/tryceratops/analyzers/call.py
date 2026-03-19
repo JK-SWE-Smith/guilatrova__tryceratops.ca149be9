@@ -53,7 +53,7 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
     violation_code = codes.CHECK_TO_CONTINUE
 
     def __init__(self) -> None:
-        self.assignments_from_calls: Dict[str, ast.Assign] = {}
+        self.assignments_from_calls: Dict[str, ast.Assign] = set()
         super().__init__()
 
     def _scan_assignments(self, node: StmtBodyProtocol) -> None:
