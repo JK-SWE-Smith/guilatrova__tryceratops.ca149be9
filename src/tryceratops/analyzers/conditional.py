@@ -52,12 +52,11 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
                 self._mark_violation(node.exc)
 
     def _check_for_raises(self, node: ast.stmt) -> None:
-        for stm in ast.iter_child_nodes(node):
-            if isinstance(stm, ast.Raise):
-                self._check_is_raise_other_than_typeerror(stm)
+        """Check if the else branch of an if statement raises an exception other than TypeError."""
         if isinstance(node, ast.If):
-            for stm in node.orelse:
-                self._check_for_raises(stm)
+            for stmt in node.orelse:
+                if isinstance(stmt, ast.Raise):
+                    self._check_is_raise_other_than_typeerror(stmt)
 
     def visit_If(self, node: ast.If) -> None:
         if self._is_checking_type(node):
