@@ -74,11 +74,16 @@ class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
 class LoggerErrorFixer(BaseFixer[Violation]):
     violation_code = codes.USE_LOGGING_EXCEPTION
 
-    def perform_fix(self, lines: t.List[str], violation: Violation) -> t.List[str]:
+    def perform_fix(self, lines: t.List[str], violation: Violation) ->t.List[
+        str]:
+        """TODO: Implement this function"""
         all_lines = lines[:]
 
         guilty_line = all_lines[violation.line - 1]
-        new_line = guilty_line.replace(".error(", ".exception(")
+        
+        # Replace logging.exception(...) or logging.error(..., exc_info=True) with raise
+        new_line = re.sub(r"logging\.(exception|error)\(.*\)", "raise", guilty_line)
+        
         all_lines[violation.line - 1] = new_line
 
         return all_lines
