@@ -159,7 +159,6 @@ class UselessTryExceptAnalyzer(BaseAnalyzer):
             # a handler whose body is just `raise` is considered useless
 
             if len(handler.body) == 1 and isinstance(handler.body[0], ast.Raise):
-                raise_argument = handler.body[0].exc
                 return (
                     raise_argument
                     is None
