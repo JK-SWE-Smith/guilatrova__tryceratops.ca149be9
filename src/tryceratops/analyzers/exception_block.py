@@ -12,13 +12,17 @@ class ExceptReraiseWithoutCauseAnalyzer(BaseAnalyzer):
 
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        def is_raise_without_cause(node: ast.AST) -> bool:
-            if isinstance(node, ast.Raise):
-                return isinstance(node.exc, ast.Call) and node.cause is None
-            return False
-
-        reraises_no_cause = [stm for stm in ast.walk(node) if is_raise_without_cause(stm)]
-        self._mark_violation(*reraises_no_cause, exception_name=node.name, except_node=node)
+        """Detect bare 'raise' statements inside exception handlers.
+        
+        A bare 'raise' (reraise) without 'from' clause loses the original
+        exception context. This is a violation because it makes debugging
+        harder since you lose the traceback of the original exception.
+        """
+        for child in ast.walk(node):
+            # A bare 'raise' inside an except handler is a reraise without cause
+            # ast.Raise with exc=None represents a bare 'raise' statement
+            if isinstance(child, ast.Raise) and child.exc is None:
+                self._mark_violation(child)
 
         self.generic_visit(node)
 
