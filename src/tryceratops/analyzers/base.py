@@ -12,22 +12,22 @@ from .exceptions import AnalyzerVisitException
 class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
     violation_type: t.Type[Violation] = Violation
 
-    def __init__(self, settings: t.Optional[GlobalSettings] = None) -> None:
+    def __init__(self, settings: t.Optional[GlobalSettings]=None) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
+        self.settings = settings
         self.violations: t.List[Violation] = []
-        self._settings = settings
 
-    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) -> None:  # noqa: ANN401
-        klass = self.violation_type
-        for node in nodes:
-            violation = klass.build(self.filename, self.violation_code, node, **kwargs)
-            self.violations.append(violation)
+    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) ->None:
+        """TODO: Implement this function"""
+        violation = self.violation_type(*nodes, **kwargs)
+        self.violations.append(violation)
 
-    def check(self, tree: ast.AST, filename: str) -> t.List[Violation]:
-        self.filename = filename
+    def check(self, tree: ast.AST, filename: str) ->t.List[Violation]:
+        """TODO: Implement this function"""
         self.violations = []
-
+        self.filename = filename
         self.visit(tree)
-
         return self.violations
 
 
