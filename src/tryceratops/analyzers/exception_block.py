@@ -30,8 +30,8 @@ class ExceptVerboseReraiseAnalyzer(BaseAnalyzer):
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         def is_raise_with_name(stm: ast.AST, name: str) -> bool:
-            if isinstance(stm, ast.Raise) and isinstance(stm.exc, ast.Name):
-                return stm.exc.id == name
+            if isinstance(stm, ast.Raise) and isinstance(stm.exc, ast.Attribute):
+                return stm.exc.attr == name
             return False
 
         # If no name is set, then it's impossible to be verbose
