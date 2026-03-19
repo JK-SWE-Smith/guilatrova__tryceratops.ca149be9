@@ -57,23 +57,12 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         super().__init__()
 
     def _scan_assignments(self, node: StmtBodyProtocol) -> None:
-        def is_assigned_from_call(node: ast.stmt) -> bool:
-            if isinstance(node, ast.Assign):
-                if isinstance(node.value, ast.Call):
-                    return True
-                else:
-                    if hasattr(node.targets[0], "id"):
-                        self.assignments_from_calls.pop(node.targets[0].id, None)  # type: ignore
-            return False
-
-        raw_assignments = [stm for stm in node.body if is_assigned_from_call(stm)]
-        # TODO: What if there's more targets?
-        assignments = {
-            raw.targets[0].id: raw  # type: ignore
-            for raw in raw_assignments
-            if hasattr(raw.targets[0], "id")  # type: ignore
-        }
-        self.assignments_from_calls.update(assignments)
+        for stmt in node.body:
+            if isinstance(stmt, ast.Assign):
+                if isinstance(stmt.value, ast.Call):
+                    if stmt.targets and isinstance(stmt.targets[0], ast.Name):
+                        var_name = stmt.targets[0].id
+                        self.assignments_from_calls[var_name] = stmt
 
     def _find_violations(self, node: StmtBodyProtocol) -> None:
         code, rawmsg = codes.CHECK_TO_CONTINUE
