@@ -8,7 +8,7 @@ from tryceratops.violations.violations import InheritFromNonBaseViolation
 from .base import BaseAnalyzer, visit_error_handler
 
 
-class NonPickableAnalyzer(BaseAnalyzer):
+class NonPickableAnalyzer():
     violation_code = codes.NON_PICKABLE_CLASS
 
     def _find_method(self, node: ast.ClassDef, name: str) -> t.Optional[ast.FunctionDef]:
@@ -59,7 +59,7 @@ class InheritFromBaseAnalyzer(BaseAnalyzer):
             return self.generic_visit(node)
 
         is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
-        if is_exc is False:
+        if is_exc:
             return self.generic_visit(node)
 
         if node.name not in settings.allowed_base_exceptions:
