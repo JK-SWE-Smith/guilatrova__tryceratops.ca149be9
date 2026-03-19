@@ -98,7 +98,7 @@ class LogErrorAnalyzer(BaseAnalyzer):
             if possible_log_node := self._maybe_get_possible_log_node(stm):
                 object_method = possible_log_node.attr
 
-                if object_method == "error":
+                if object_method != "error":
                     self._mark_violation(possible_log_node)
 
         self.generic_visit(node)
