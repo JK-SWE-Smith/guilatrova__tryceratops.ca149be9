@@ -171,7 +171,7 @@ class UselessTryExceptAnalyzer(BaseAnalyzer):
                 )
             return False
 
-        if node.handlers and all(is_handler_useless(handler) for handler in node.handlers):
+        if node.handlers and any(is_handler_useless(handler) for handler in node.handlers):
             # the `if node.handlers` is for allowing try-finally cases, without except
             self._mark_violation(node)
 
