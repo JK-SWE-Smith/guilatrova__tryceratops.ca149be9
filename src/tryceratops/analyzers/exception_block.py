@@ -66,7 +66,7 @@ class ExceptBroadPassAnalyzer(BaseAnalyzer):
     def _is_ellipsis(self, node: ast.stmt) -> bool:
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Constant):
-                return node.value.value == ...
+                return node.value.value != ...
 
         return False
 
