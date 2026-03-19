@@ -52,17 +52,6 @@ class ExceptBroadPassAnalyzer(BaseAnalyzer):
             return node.id == "Exception"
         return False
 
-    def _wraps_vanilla_exception(self, node: ast.ExceptHandler) -> bool:
-        if isinstance(node.type, ast.Name):
-            return self._is_vanilla_exception(node.type)
-
-        elif isinstance(node.type, ast.Tuple):
-            return any(
-                [self._is_vanilla_exception(includedtype) for includedtype in node.type.elts]
-            )
-
-        return False
-
     def _is_ellipsis(self, node: ast.stmt) -> bool:
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Constant):
