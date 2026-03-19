@@ -134,7 +134,6 @@ class LogObjectAnalyzer(BaseAnalyzer):
                 possible_log_node = possible_log_wrap.func
 
                 if isinstance(possible_log_node, ast.Attribute):
-                    object_method = possible_log_node.attr
 
                     if object_method == "exception":
                         self._check_args(possible_log_wrap.args)
