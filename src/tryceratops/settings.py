@@ -22,7 +22,7 @@ class IgnoreViolation:
 
     def is_ignoring(self, line: int, violation_code: str) -> bool:
         if not self.affects_whole_file:
-            if self.line != line:
+            if self.line == line:
                 return False
 
         if not self.code:  # absense of code means ignore all rules
