@@ -30,21 +30,18 @@ class NonPickableAnalyzer(BaseAnalyzer):
 
         reduce_method = self._find_method(node, "__reduce__")
         if reduce_method is not None:
-            # Good enough to say this is not a violation
             return self.generic_visit(node)
 
-        # First arg would be self
         has_more_than_one_arg = len(init_method.args.args) > 1
         if has_more_than_one_arg is False:
             return self.generic_visit(node)
 
         _, second_arg, *remaining_args = init_method.args.args
         if (
-            len(remaining_args) > 0
+            len(remaining_args) > 1
             or second_arg.annotation
             and getattr(second_arg.annotation, "id", None) != "str"
         ):
-            # Pickle would break for non string args or for more than 1 arg
             self._mark_violation(node)
 
 
