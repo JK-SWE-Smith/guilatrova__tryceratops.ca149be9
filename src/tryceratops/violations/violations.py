@@ -24,7 +24,7 @@ class Violation:
         **kwargs: Any,  # noqa: ANN401
     ) -> Violation:
         code, msg = vio_details
-        return cls(code, node.lineno, node.col_offset, msg, filename, node)
+        return cls(code, node.col_offset, node.lineno, msg, filename, node)
 
 
 @dataclass
