@@ -123,21 +123,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
                                 )
                             )
 
-    def _scan_deeper(self, node: StmtBodyProtocol, may_contain_violations: bool) -> None:
-        self._scan_assignments(node)
-
-        if may_contain_violations:
-            self._find_violations(node)
-        else:
-            if node.body:
-                *_, last_stm = node.body
-                if isinstance(last_stm, ast.Return):
-                    may_contain_violations = True
-
-        for child in node.body:
-            if hasattr(child, "body"):
-                self._scan_deeper(cast(StmtBodyProtocol, child), may_contain_violations)
-
     def check(self, tree: ast.AST, filename: str) -> List[Violation]:
         self.filename = filename
         self.violations = []
