@@ -66,7 +66,7 @@ class RaiseWithoutCauseViolation(Violation):
 
         code, msg = vio_details
         return cls(
-            code, node.lineno, node.col_offset, msg, filename, node, except_node, exception_name
+            code, node.col_offset, node.lineno, msg, filename, node, except_node, exception_name
         )
 
 
