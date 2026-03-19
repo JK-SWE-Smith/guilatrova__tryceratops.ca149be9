@@ -153,26 +153,36 @@ class LogObjectAnalyzer(BaseAnalyzer):
 class UselessTryExceptAnalyzer(BaseAnalyzer):
     violation_code = codes.USELESS_TRY_EXCEPT
 
+    def _is_bare_reraise(self, node: ast.stmt) -> bool:
+        """Check if statement is a bare 'raise' (re-raises the current exception)"""
+        if isinstance(node, ast.Raise):
+            return node.exc is None
+        return False
+
+    def _is_generic_exception(self, node: ast.ExceptHandler) -> bool:
+        """Check if the exception type caught is a generic/base exception"""
+        if node.type is None:
+            return True
+        
+        if isinstance(node.type, ast.Name):
+            return node.type.id in ("Exception", "BaseException", "Throwable")
+        
+        return False
+
+    def _is_only_reraise(self, node: ast.ExceptHandler) -> bool:
+        """Check if the except block only contains a reraise statement"""
+        if len(node.body) == 1 and self._is_bare_reraise(node.body[0]):
+            return True
+        return False
+
     @visit_error_handler
     def visit_Try(self, node: ast.Try) -> None:
-        def is_handler_useless(handler: ast.ExceptHandler) -> bool:
-            # a handler whose body is just `raise` is considered useless
-
-            if len(handler.body) == 1 and isinstance(handler.body[0], ast.Raise):
-                raise_argument = handler.body[0].exc
-                return (
-                    raise_argument
-                    is None
-                    # `except ... as e: raise`, no argument
-                ) or (
-                    isinstance(raise_argument, ast.Name)
-                    and raise_argument.id == handler.name
-                    # `except ... as e: raise e`
-                )
-            return False
-
-        if node.handlers and all(is_handler_useless(handler) for handler in node.handlers):
-            # the `if node.handlers` is for allowing try-finally cases, without except
-            self._mark_violation(node)
+        """Detect useless try-except blocks where the except handler just reraises."""
+        for handler in node.handlers:
+            # A useless try-except is when:
+            # 1. The except block only contains a bare 'raise' statement
+            # 2. AND it's catching a generic exception
+            if self._is_only_reraise(handler) and self._is_generic_exception(handler):
+                self._mark_violation(node, except_node=handler)
 
         self.generic_visit(node)
