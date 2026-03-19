@@ -28,7 +28,7 @@ class CallRaiseVanillaAnalyzer(BaseRaiseCallableAnalyzer):
             self._mark_violation(node)
 
 
-class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
+class CallRaiseLongArgsAnalyzer():
     violation_code = codes.RAISE_VANILLA_ARGS
 
     def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name) -> None:
