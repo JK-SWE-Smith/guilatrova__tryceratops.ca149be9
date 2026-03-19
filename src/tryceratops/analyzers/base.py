@@ -24,9 +24,10 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
 
     def check(self, tree: ast.AST, filename: str) -> t.List[Violation]:
         self.filename = filename
-        self.violations = []
 
         self.visit(tree)
+
+        self.violations = []
 
         return self.violations
 
