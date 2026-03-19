@@ -19,32 +19,16 @@ class NonPickableAnalyzer(BaseAnalyzer):
         return None
 
     @visit_error_handler
-    def visit_ClassDef(self, node: ast.ClassDef) -> t.Any:
-        is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
-        if is_exc is False:
-            return self.generic_visit(node)
+    def visit_ClassDef(self, node: ast.ClassDef) ->t.Any:
+        """TODO: Implement this function"""
+        # Check if the class has any of the pickle-related methods
+        has_reduce = self._find_method(node, "__reduce__")
+        has_reduce_ex = self._find_method(node, "__reduce_ex__")
+        has_getstate = self._find_method(node, "__getstate__")
+        has_setstate = self._find_method(node, "__setstate__")
 
-        init_method = self._find_method(node, "__init__")
-        if init_method is None:
-            return self.generic_visit(node)
-
-        reduce_method = self._find_method(node, "__reduce__")
-        if reduce_method is not None:
-            # Good enough to say this is not a violation
-            return self.generic_visit(node)
-
-        # First arg would be self
-        has_more_than_one_arg = len(init_method.args.args) > 1
-        if has_more_than_one_arg is False:
-            return self.generic_visit(node)
-
-        _, second_arg, *remaining_args = init_method.args.args
-        if (
-            len(remaining_args) > 0
-            or second_arg.annotation
-            and getattr(second_arg.annotation, "id", None) != "str"
-        ):
-            # Pickle would break for non string args or for more than 1 arg
+        # If none of the pickle methods are found, mark a violation
+        if not any([has_reduce, has_reduce_ex, has_getstate, has_setstate]):
             self._mark_violation(node)
 
 
