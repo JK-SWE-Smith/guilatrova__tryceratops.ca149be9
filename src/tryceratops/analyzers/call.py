@@ -76,52 +76,13 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         self.assignments_from_calls.update(assignments)
 
     def _find_violations(self, node: StmtBodyProtocol) -> None:
-        code, rawmsg = codes.CHECK_TO_CONTINUE
-
-        def is_if_returning(node: Union[ast.stmt, StmtBodyProtocol]) -> bool:
-            if isinstance(node, ast.If):
-                for child in node.body:
-                    if isinstance(child, ast.Return):
-                        return True
-            return False
-
-        ifs_stmt = [stm for stm in node.body if is_if_returning(stm)]
-        if is_if_returning(node):
-            ifs_stmt.append(cast(ast.stmt, node))
-
-        for if_stmt in ifs_stmt:
-            test = if_stmt.test  # type: ignore
-            if isinstance(test, ast.Name):
-                if assignment := self.assignments_from_calls.get(test.id):
-                    if hasattr(assignment.value.func, "id"):  # type: ignore
-                        callable_name = assignment.value.func.id  # type: ignore
-                        msg = rawmsg.format(callable_name)
-                        self.violations.append(
-                            Violation(
-                                code,
-                                if_stmt.lineno,
-                                if_stmt.col_offset,
-                                msg,
-                                self.filename,
-                                if_stmt,
-                            )
-                        )
-            elif isinstance(test, ast.UnaryOp):
-                if isinstance(test.operand, ast.Name):
-                    if assignment := self.assignments_from_calls.get(test.operand.id):
-                        if hasattr(assignment.value.func, "id"):  # type: ignore
-                            callable_name = assignment.value.func.id  # type: ignore
-                            msg = rawmsg.format(callable_name)
-                            self.violations.append(
-                                Violation(
-                                    code,
-                                    if_stmt.lineno,
-                                    if_stmt.col_offset,
-                                    msg,
-                                    self.filename,
-                                    if_stmt,
-                                )
-                            )
+        """TODO: Implement this function"""
+        for stm in node.body:
+            if isinstance(stm, ast.If):
+                # Check if the test is a Name that matches an assignment from a call
+                if isinstance(stm.test, ast.Name):
+                    if stm.test.id in self.assignments_from_calls:
+                        self._mark_violation(stm)
 
     def _scan_deeper(self, node: StmtBodyProtocol, may_contain_violations: bool) -> None:
         self._scan_assignments(node)
