@@ -93,13 +93,13 @@ class LogErrorAnalyzer(BaseAnalyzer):
         return None
 
     @visit_error_handler
-    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        for stm in ast.walk(node):
-            if possible_log_node := self._maybe_get_possible_log_node(stm):
-                object_method = possible_log_node.attr
-
-                if object_method == "error":
-                    self._mark_violation(possible_log_node)
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) ->None:
+        """TODO: Implement this function"""
+        for child in ast.walk(node):
+            if possible_log_node := self._maybe_get_possible_log_node(child):
+                if isinstance(possible_log_node, ast.Attribute):
+                    if possible_log_node.attr == "exception":
+                        self._mark_violation(child)
 
         self.generic_visit(node)
 
