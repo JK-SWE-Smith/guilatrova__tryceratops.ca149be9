@@ -28,18 +28,22 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
     violation_code = codes.PREFER_TYPE_ERROR
 
     def _is_checking_type(self, node: Union[ast.stmt, ast.expr]) -> bool:
-        if isinstance(node, ast.If):
-            return self._is_checking_type(node.test) and all(
-                [self._is_checking_type(stm) for stm in node.orelse if isinstance(stm, ast.If)]
-            )
-        if isinstance(node, ast.UnaryOp):
-            return self._is_checking_type(node.operand)
-        if isinstance(node, ast.BoolOp):
-            return all([self._is_checking_type(value) for value in node.values])
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                if node.func.id in ("isinstance", "issubclass", "callable"):
+        if not isinstance(node, ast.If):
+            return False
+    
+        test = node.test
+    
+        # Check for isinstance(x, SomeType)
+        if isinstance(test, ast.Call):
+            if isinstance(test.func, ast.Name) and test.func.id == 'isinstance':
+                return True
+    
+        # Check for type(x) == SomeType or type(x) is SomeType
+        if isinstance(test, ast.Compare):
+            if isinstance(test.left, ast.Call):
+                if isinstance(test.left.func, ast.Name) and test.left.func.id == 'type':
                     return True
+    
         return False
 
     def _check_is_raise_other_than_typeerror(self, node: ast.Raise) -> None:
@@ -52,12 +56,11 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
                 self._mark_violation(node.exc)
 
     def _check_for_raises(self, node: ast.stmt) -> None:
-        for stm in ast.iter_child_nodes(node):
-            if isinstance(stm, ast.Raise):
-                self._check_is_raise_other_than_typeerror(stm)
+        """Check if the else branch of an if statement raises an exception other than TypeError."""
         if isinstance(node, ast.If):
-            for stm in node.orelse:
-                self._check_for_raises(stm)
+            for stmt in node.orelse:
+                if isinstance(stmt, ast.Raise):
+                    self._check_is_raise_other_than_typeerror(stmt)
 
     def visit_If(self, node: ast.If) -> None:
         if self._is_checking_type(node):
