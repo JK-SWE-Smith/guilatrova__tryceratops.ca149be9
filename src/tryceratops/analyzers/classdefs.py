@@ -52,19 +52,25 @@ class InheritFromBaseAnalyzer(BaseAnalyzer):
     violation_code = codes.ALLOWED_BASE_EXCEPTION
     violation_type = InheritFromNonBaseViolation
 
+    ALLOWED_BASES = ("BaseException", "Exception")
+
     @visit_error_handler
     def visit_ClassDef(self, node: ast.ClassDef) -> t.Any:
-        settings = t.cast(GlobalSettings, self._settings)
-        if not settings.allowed_base_exceptions:
+        """Check if a class inherits from a non-allowed base exception."""
+        # Check if any base is an exception
+        is_exception_subclass = any(
+            base for base in node.bases 
+            if getattr(base, "id", None) == "Exception"
+        )
+        
+        if not is_exception_subclass:
             return self.generic_visit(node)
-
-        is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
-        if is_exc is False:
-            return self.generic_visit(node)
-
-        if node.name not in settings.allowed_base_exceptions:
-            self._mark_violation(
-                node,
-                class_name=node.name,
-                allowed_bases=settings.allowed_base_exceptions,
-            )
+        
+        # Check each base and see if any is a non-allowed base exception
+        for base in node.bases:
+            base_id = getattr(base, "id", None)
+            if base_id and base_id not in self.ALLOWED_BASES:
+                self._mark_violation(node)
+                break
+        
+        return self.generic_visit(node)
