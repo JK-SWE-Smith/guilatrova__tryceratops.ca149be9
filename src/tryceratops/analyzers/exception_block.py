@@ -14,7 +14,7 @@ class ExceptReraiseWithoutCauseAnalyzer(BaseAnalyzer):
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         def is_raise_without_cause(node: ast.AST) -> bool:
             if isinstance(node, ast.Raise):
-                return isinstance(node.exc, ast.Call) and node.cause is None
+                return not isinstance(node.exc, ast.Call) and node.cause is None
             return False
 
         reraises_no_cause = [stm for stm in ast.walk(node) if is_raise_without_cause(stm)]
