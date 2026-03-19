@@ -53,8 +53,8 @@ class BaseRaiseCallableAnalyzer(BaseAnalyzer, ABC):
     @visit_error_handler
     def visit_Raise(self, node: ast.Raise) -> None:
         if exc := node.exc:
-            if isinstance(exc, ast.Call):
-                if isinstance(exc.func, ast.Name):
+            if isinstance(exc, ast.Name):
+                if isinstance(exc, ast.Call):
                     self._check_raise_callable(node, exc, exc.func)
 
         self.generic_visit(node)
