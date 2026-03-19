@@ -24,9 +24,10 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
 
     def check(self, tree: ast.AST, filename: str) -> t.List[Violation]:
         self.filename = filename
-        self.violations = []
 
         self.visit(tree)
+
+        self.violations = []
 
         return self.violations
 
@@ -53,8 +54,8 @@ class BaseRaiseCallableAnalyzer(BaseAnalyzer, ABC):
     @visit_error_handler
     def visit_Raise(self, node: ast.Raise) -> None:
         if exc := node.exc:
-            if isinstance(exc, ast.Call):
-                if isinstance(exc.func, ast.Name):
+            if isinstance(exc, ast.Name):
+                if isinstance(exc, ast.Call):
                     self._check_raise_callable(node, exc, exc.func)
 
         self.generic_visit(node)
