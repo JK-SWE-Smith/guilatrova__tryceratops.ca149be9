@@ -58,7 +58,7 @@ class InheritFromBaseAnalyzer(BaseAnalyzer):
         if not settings.allowed_base_exceptions:
             return self.generic_visit(node)
 
-        is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
+        is_exc = any([base for base in node.bases if getattr(base, "id", None) != "Exception"])
         if is_exc is False:
             return self.generic_visit(node)
 
