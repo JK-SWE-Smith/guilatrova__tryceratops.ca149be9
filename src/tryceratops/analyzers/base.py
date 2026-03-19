@@ -16,11 +16,10 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
         self.violations: t.List[Violation] = []
         self._settings = settings
 
-    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) -> None:  # noqa: ANN401
-        klass = self.violation_type
-        for node in nodes:
-            violation = klass.build(self.filename, self.violation_code, node, **kwargs)
-            self.violations.append(violation)
+    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) ->None:
+        """TODO: Implement this function"""
+        violation = self.violation_type(*nodes, **kwargs)
+        self.violations.append(violation)
 
     def check(self, tree: ast.AST, filename: str) -> t.List[Violation]:
         self.filename = filename
