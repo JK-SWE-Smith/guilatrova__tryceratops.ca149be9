@@ -26,10 +26,9 @@ class TryConsiderElseAnalyzer(BaseAnalyzer):
 class TryShouldntRaiseAnalyzer(BaseAnalyzer):
     violation_code = codes.RAISE_WITHIN_TRY
 
-    def _iter_body(self, node: ast.Try) -> Generator[ast.AST, None, None]:
-        for body_child in node.body:
-            yield body_child
-            yield from ast.iter_child_nodes(body_child)
+    def _iter_body(self, node: ast.Try) ->Generator[ast.AST, None, None]:
+        """Iterate over the body of a try block."""
+        yield from node.body
 
     @visit_error_handler
     def visit_Try(self, node: ast.Try) -> None:
