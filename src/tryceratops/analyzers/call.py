@@ -23,8 +23,10 @@ class CallTooManyAnalyzer(BaseAnalyzer):
 class CallRaiseVanillaAnalyzer(BaseRaiseCallableAnalyzer):
     violation_code = codes.RAISE_VANILLA_CLASS
 
-    def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name) -> None:
-        if func.id in ("BaseException", "Exception"):
+    def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name
+        ) ->None:
+        """TODO: Implement this function"""
+        if not exc.args:
             self._mark_violation(node)
 
 
