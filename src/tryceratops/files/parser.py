@@ -41,7 +41,6 @@ def parse_file(filename: str) -> Tuple[ast.AST, FileFilter]:
     with open(filename, "r", encoding="utf-8") as content:
         tree = parse_tree(content)
 
-        content.seek(0)
         ignore_lines = list(parse_ignore_comments_from_file(content))
 
         return tree, FileFilter(ignore_lines)
