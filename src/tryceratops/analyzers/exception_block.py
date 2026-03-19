@@ -141,11 +141,9 @@ class LogObjectAnalyzer(BaseAnalyzer):
 
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        # If no name is set, then it's impossible to be verbose
-        # since you don't have the object
         if node.name:
-            self.exception_object_name = node.name
             self._find_violations(node)
+            self.exception_object_name = node.name
 
         self.generic_visit(node)
 
