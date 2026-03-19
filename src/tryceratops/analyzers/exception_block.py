@@ -108,45 +108,47 @@ class LogObjectAnalyzer(BaseAnalyzer):
     violation_code = codes.VERBOSE_LOG_MESSAGE
 
     def _maybe_get_possible_log_wrap(self, node: ast.AST) -> Optional[ast.Call]:
+        """Check if node is a logging call (e.g., logger.exception(...))"""
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Call):
                 if isinstance(node.value.func, ast.Attribute):
-                    return node.value
-
+                    func = node.value.func
+                    # Check for common logging methods that take an exception
+                    if func.attr in ("exception", "error", "warning", "info", "debug"):
+                        return node.value
         return None
 
     def _has_object_reference(self, node: ast.AST) -> bool:
+        """Check if the AST node references the exception object (e.g., 'e' in 'except Exception as e:')"""
         if isinstance(node, ast.Name):
-            if node.id == self.exception_object_name:
-                return True
-
+            return True
         return False
 
     def _check_args(self, log_args: Iterable[ast.AST]) -> None:
+        """Check if any of the log arguments reference the exception object"""
         for arg in log_args:
-            for node in ast.walk(arg):
-                if self._has_object_reference(node):
-                    self._mark_violation(node)
+            if self._has_object_reference(arg):
+                return True
+        return False
 
     def _find_violations(self, node: ast.ExceptHandler) -> None:
-        for stm in ast.walk(node):
-            if possible_log_wrap := self._maybe_get_possible_log_wrap(stm):
-                possible_log_node = possible_log_wrap.func
+        """Find verbose log message violations in the except handler"""
+        # If no name is set (e.g., `except Exception:` without `as e`),
+        # then there's no object reference to check
+        if not node.name:
+            return
 
-                if isinstance(possible_log_node, ast.Attribute):
-                    object_method = possible_log_node.attr
-
-                    if object_method == "exception":
-                        self._check_args(possible_log_wrap.args)
+        for child in ast.walk(node):
+            log_call = self._maybe_get_possible_log_wrap(child)
+            if log_call:
+                # Check if any argument references the exception object
+                if self._check_args(log_call.args):
+                    self._mark_violation(log_call, exception_name=node.name)
 
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        # If no name is set, then it's impossible to be verbose
-        # since you don't have the object
-        if node.name:
-            self.exception_object_name = node.name
-            self._find_violations(node)
-
+        """Visit an exception handler to find verbose log message violations"""
+        self._find_violations(node)
         self.generic_visit(node)
 
 
