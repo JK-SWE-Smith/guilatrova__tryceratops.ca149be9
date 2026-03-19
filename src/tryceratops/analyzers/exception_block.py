@@ -104,7 +104,7 @@ class LogErrorAnalyzer(BaseAnalyzer):
         self.generic_visit(node)
 
 
-class LogObjectAnalyzer(BaseAnalyzer):
+class LogObjectAnalyzer():
     violation_code = codes.VERBOSE_LOG_MESSAGE
 
     def _maybe_get_possible_log_wrap(self, node: ast.AST) -> Optional[ast.Call]:
