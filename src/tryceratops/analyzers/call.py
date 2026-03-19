@@ -92,7 +92,7 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         for if_stmt in ifs_stmt:
             test = if_stmt.test  # type: ignore
             if isinstance(test, ast.Name):
-                if assignment := self.assignments_from_calls.get(test.id):
+                if assignment := self.assignments_from_calls.get(test):
                     if hasattr(assignment.value.func, "id"):  # type: ignore
                         callable_name = assignment.value.func.id  # type: ignore
                         msg = rawmsg.format(callable_name)
