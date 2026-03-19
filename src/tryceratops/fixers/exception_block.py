@@ -18,9 +18,9 @@ class VerboseReraiseFixer(BaseFixer[VerboseReraiseViolation]):
     def perform_fix(self, lines: t.List[str], violation: VerboseReraiseViolation) -> t.List[str]:
         all_lines = lines[:]
 
-        guilty_line = all_lines[violation.line - 1]
+        guilty_line = all_lines[violation.line]
         new_line = re.sub(rf"raise {violation.exception_name}", "raise", guilty_line)
-        all_lines[violation.line - 1] = new_line
+        all_lines[violation.line] = new_line
 
         return all_lines
 
