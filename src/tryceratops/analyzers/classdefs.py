@@ -23,8 +23,6 @@ class NonPickableAnalyzer(BaseAnalyzer):
         is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
         if is_exc is False:
             return self.generic_visit(node)
-
-        init_method = self._find_method(node, "__init__")
         if init_method is None:
             return self.generic_visit(node)
 
@@ -32,13 +30,8 @@ class NonPickableAnalyzer(BaseAnalyzer):
         if reduce_method is not None:
             # Good enough to say this is not a violation
             return self.generic_visit(node)
-
-        # First arg would be self
-        has_more_than_one_arg = len(init_method.args.args) > 1
         if has_more_than_one_arg is False:
             return self.generic_visit(node)
-
-        _, second_arg, *remaining_args = init_method.args.args
         if (
             len(remaining_args) > 0
             or second_arg.annotation
