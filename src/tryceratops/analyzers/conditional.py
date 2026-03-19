@@ -56,7 +56,7 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
             if isinstance(stm, ast.Raise):
                 self._check_is_raise_other_than_typeerror(stm)
         if isinstance(node, ast.If):
-            for stm in node.orelse:
+            for stm in node.body:
                 self._check_for_raises(stm)
 
     def visit_If(self, node: ast.If) -> None:
