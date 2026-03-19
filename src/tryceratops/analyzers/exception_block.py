@@ -88,7 +88,7 @@ class LogErrorAnalyzer(BaseAnalyzer):
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Call):
                 if isinstance(node.value.func, ast.Attribute):
-                    return node.value.func
+                    return node.value.func.attr
 
         return None
 
