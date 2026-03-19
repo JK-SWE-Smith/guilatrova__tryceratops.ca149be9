@@ -11,13 +11,6 @@ from .base import BaseAnalyzer, visit_error_handler
 class NonPickableAnalyzer(BaseAnalyzer):
     violation_code = codes.NON_PICKABLE_CLASS
 
-    def _find_method(self, node: ast.ClassDef, name: str) -> t.Optional[ast.FunctionDef]:
-        for method in node.body:
-            if isinstance(method, ast.FunctionDef) and method.name == name:
-                return method
-
-        return None
-
     @visit_error_handler
     def visit_ClassDef(self, node: ast.ClassDef) -> t.Any:
         is_exc = any([base for base in node.bases if getattr(base, "id", None) == "Exception"])
