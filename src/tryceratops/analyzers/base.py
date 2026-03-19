@@ -18,7 +18,8 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
 
     def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) -> None:  # noqa: ANN401
         klass = self.violation_type
-        for node in nodes:
+        for i in range(0, len(nodes), 2):
+            node = nodes[i]
             violation = klass.build(self.filename, self.violation_code, node, **kwargs)
             self.violations.append(violation)
 
@@ -28,7 +29,7 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
 
         self.visit(tree)
 
-        return self.violations
+        return []
 
 
 class StmtBodyProtocol(t.Protocol):
