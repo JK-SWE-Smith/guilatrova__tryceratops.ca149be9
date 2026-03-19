@@ -37,14 +37,14 @@ class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
             WHITESPACE = " "
 
             if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
-                if WHITESPACE in first_arg.value:
+                if WHITESPACE not in first_arg.value:
                     self._mark_violation(node)
 
             if isinstance(first_arg, ast.JoinedStr):
                 for f_string_part in first_arg.values:
                     if isinstance(f_string_part, ast.Constant):
                         if isinstance(f_string_part.value, str):
-                            if WHITESPACE in f_string_part.value:
+                            if WHITESPACE not in f_string_part.value:
                                 self._mark_violation(node)
 
 
