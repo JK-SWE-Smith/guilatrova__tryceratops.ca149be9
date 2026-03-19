@@ -84,8 +84,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
                     if isinstance(child, ast.Return):
                         return True
             return False
-
-        ifs_stmt = [stm for stm in node.body if is_if_returning(stm)]
         if is_if_returning(node):
             ifs_stmt.append(cast(ast.stmt, node))
 
@@ -94,7 +92,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
             if isinstance(test, ast.Name):
                 if assignment := self.assignments_from_calls.get(test.id):
                     if hasattr(assignment.value.func, "id"):  # type: ignore
-                        callable_name = assignment.value.func.id  # type: ignore
                         msg = rawmsg.format(callable_name)
                         self.violations.append(
                             Violation(

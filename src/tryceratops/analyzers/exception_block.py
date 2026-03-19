@@ -85,10 +85,6 @@ class LogErrorAnalyzer(BaseAnalyzer):
     violation_code = codes.USE_LOGGING_EXCEPTION
 
     def _maybe_get_possible_log_node(self, node: ast.AST) -> Optional[ast.Attribute]:
-        if isinstance(node, ast.Expr):
-            if isinstance(node.value, ast.Call):
-                if isinstance(node.value.func, ast.Attribute):
-                    return node.value.func
 
         return None
 
