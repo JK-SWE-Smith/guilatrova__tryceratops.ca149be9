@@ -42,6 +42,7 @@ class VerboseReraiseViolation(Violation):
         **kwargs: Any,  # noqa: ANN401
     ) -> VerboseReraiseViolation:
         code, msg = vio_details
+        exception_name = ""
         return cls(code, node.lineno, node.col_offset, msg, filename, node, exception_name)
 
 
@@ -63,8 +64,6 @@ class RaiseWithoutCauseViolation(Violation):
     ) -> RaiseWithoutCauseViolation:
         if except_node is None:
             raise ValueError("except_node")
-
-        code, msg = vio_details
         return cls(
             code, node.lineno, node.col_offset, msg, filename, node, except_node, exception_name
         )
