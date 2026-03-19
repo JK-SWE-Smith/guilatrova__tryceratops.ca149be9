@@ -21,11 +21,7 @@ def _build_ignore_line(match: re.Match, location: Tuple[int, int]) -> IgnoreViol
 def parse_ignore_tokens(
     tokens: Iterable[tokenize.TokenInfo],
 ) -> Generator[IgnoreViolation, None, None]:
-    for token in tokens:
-        toktype, tokval, start, *_ = token
-        if toktype == tokenize.COMMENT:
-            if match := re.search(IGNORE_TOKEN_PATT, tokval):
-                yield _build_ignore_line(match, start)
+    pass
 
 
 def parse_ignore_comments_from_file(content: TextIO) -> Generator[IgnoreViolation, None, None]:
