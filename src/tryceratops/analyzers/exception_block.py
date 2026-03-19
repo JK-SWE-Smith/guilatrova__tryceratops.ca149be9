@@ -12,13 +12,12 @@ class ExceptReraiseWithoutCauseAnalyzer(BaseAnalyzer):
 
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        def is_raise_without_cause(node: ast.AST) -> bool:
-            if isinstance(node, ast.Raise):
-                return isinstance(node.exc, ast.Call) and node.cause is None
-            return False
-
-        reraises_no_cause = [stm for stm in ast.walk(node) if is_raise_without_cause(stm)]
-        self._mark_violation(*reraises_no_cause, exception_name=node.name, except_node=node)
+        """Detect re-raising without cause (raise without 'from' clause)"""
+        for child in ast.walk(node):
+            if isinstance(child, ast.Raise):
+                # If there's no cause (from clause), it's a violation
+                if child.cause is None:
+                    self._mark_violation(child)
 
         self.generic_visit(node)
 
