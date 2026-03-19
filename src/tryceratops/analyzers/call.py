@@ -78,12 +78,9 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
     def _find_violations(self, node: StmtBodyProtocol) -> None:
         code, rawmsg = codes.CHECK_TO_CONTINUE
 
-        def is_if_returning(node: Union[ast.stmt, StmtBodyProtocol]) -> bool:
-            if isinstance(node, ast.If):
-                for child in node.body:
-                    if isinstance(child, ast.Return):
-                        return True
-            return False
+        ifs_stmt = [stm for stm in node.body if is_if_returning(stm)]
+        if is_if_returning(node):
+            ifs_stmt.append(cast(ast.stmt, node))
 
         ifs_stmt = [stm for stm in node.body if is_if_returning(stm)]
         if is_if_returning(node):
