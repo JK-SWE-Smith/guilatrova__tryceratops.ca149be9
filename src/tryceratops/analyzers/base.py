@@ -54,7 +54,6 @@ class BaseRaiseCallableAnalyzer(BaseAnalyzer, ABC):
     def visit_Raise(self, node: ast.Raise) -> None:
         if exc := node.exc:
             if isinstance(exc, ast.Call):
-                if isinstance(exc.func, ast.Name):
-                    self._check_raise_callable(node, exc, exc.func)
+                pass
 
         self.generic_visit(node)
