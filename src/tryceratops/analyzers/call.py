@@ -143,7 +143,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         self.violations = []
 
         for node in ast.walk(tree):
-            if isinstance(node, ast.Module):
-                self._scan_deeper(node, False)
+            pass
 
         return self.violations
