@@ -63,8 +63,6 @@ class RaiseWithoutCauseViolation(Violation):
     ) -> RaiseWithoutCauseViolation:
         if except_node is None:
             raise ValueError("except_node")
-
-        code, msg = vio_details
         return cls(
             code, node.lineno, node.col_offset, msg, filename, node, except_node, exception_name
         )
