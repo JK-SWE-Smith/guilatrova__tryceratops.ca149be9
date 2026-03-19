@@ -27,58 +27,66 @@ class VerboseReraiseFixer(BaseFixer[VerboseReraiseViolation]):
 
 class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
     violation_code = codes.RERAISE_NO_CAUSE
-    exception_name_to_create = "ex"
+    exception_name_to_create = 'ex'
 
-    def _fix_except_handler(
-        self, all_lines: t.List[str], offending_node: ast.ExceptHandler
-    ) -> None:
-        line_offset = offending_node.lineno - 1
-        offending_line = all_lines[line_offset]
+    def _fix_except_handler(self, all_lines: t.List[str], offending_node:
+        ast.ExceptHandler) ->None:
+        """Fix the except handler to capture the exception"""
+        # Get the line number of the except handler (1-indexed)
+        except_line_num = offending_node.lineno - 1
+        except_line = all_lines[except_line_num]
+        
+        # Check if the except handler already captures the exception
+        if offending_node.name is None:
+            # Add 'as <exception_name>' to the except handler
+            # The line typically ends with ':' like 'except Exception:'
+            if except_line.rstrip().endswith(':'):
+                # Find where to insert the 'as' clause
+                new_line = except_line.rstrip()[:-1] + f' as {self.exception_name_to_create}:'
+                all_lines[except_line_num] = new_line
 
-        new_line = re.sub(
-            r"except (.*):", rf"except \1 as {self.exception_name_to_create}:", offending_line
-        )
+    def _fix_raise_no_cause(self, all_lines: t.List[str], violation:
+        RaiseWithoutCauseViolation, exception_name: str) ->None:
+        """Fix the raise statement to include the cause"""
+        # Get the line number of the raise statement (1-indexed)
+        raise_line_num = violation.line - 1
+        raise_line = all_lines[raise_line_num]
+        
+        # Add 'from <exception_name>' to the raise statement
+        # The line should end with the raise statement, possibly with trailing whitespace
+        new_line = raise_line.rstrip() + f' from {exception_name}'
+        all_lines[raise_line_num] = new_line
 
-        all_lines[line_offset] = new_line
-
-    def _fix_raise_no_cause(
-        self, all_lines: t.List[str], violation: RaiseWithoutCauseViolation, exception_name: str
-    ) -> None:
-        endline = violation.node.end_lineno or violation.line
-        is_singleline = violation.line == endline
-
-        if is_singleline:
-            fix_offset = violation.line - 1
-            guilty_line = all_lines[fix_offset]
-            new_line = re.sub(r"raise (.*)", rf"raise \1 from {exception_name}", guilty_line)
-        else:
-            fix_offset = endline - 1
-            guilty_line = all_lines[fix_offset]
-            new_line = re.sub(r"(\))(.*)", rf"\1 from {exception_name}\2", guilty_line)
-
-        all_lines[fix_offset] = new_line
-
-    def perform_fix(self, lines: t.List[str], violation: RaiseWithoutCauseViolation) -> t.List[str]:
+    def perform_fix(self, lines: t.List[str], violation:
+        RaiseWithoutCauseViolation) ->t.List[str]:
+        """Perform the fix for raise without cause violation"""
         all_lines = lines[:]
-        exception_name = violation.exception_name
-
-        if exception_name is None:
-            self._fix_except_handler(all_lines, violation.except_node)
-            exception_name = self.exception_name_to_create
-
-        self._fix_raise_no_cause(all_lines, violation, exception_name)
-
+        
+        # Get the AST node from the violation
+        offending_node = violation.node
+        
+        # Fix the except handler to capture the exception
+        self._fix_except_handler(all_lines, offending_node)
+        
+        # Fix the raise statement to include the cause
+        self._fix_raise_no_cause(all_lines, violation, self.exception_name_to_create)
+        
         return all_lines
 
 
 class LoggerErrorFixer(BaseFixer[Violation]):
     violation_code = codes.USE_LOGGING_EXCEPTION
 
-    def perform_fix(self, lines: t.List[str], violation: Violation) -> t.List[str]:
+    def perform_fix(self, lines: t.List[str], violation: Violation) ->t.List[str]:
+        """TODO: Implement this function"""
         all_lines = lines[:]
 
         guilty_line = all_lines[violation.line - 1]
-        new_line = guilty_line.replace(".error(", ".exception(")
+        new_line = re.sub(
+            r"logger\.error\((.*),\s*exc_info=True\)",
+            r"logger.exception(\1)",
+            guilty_line
+        )
         all_lines[violation.line - 1] = new_line
 
         return all_lines
