@@ -10,14 +10,9 @@ class CallTooManyAnalyzer(BaseAnalyzer):
     violation_code = codes.TOO_MANY_TRY
 
     @visit_error_handler
-    def visit_FunctionDef(self, node: ast.FunctionDef):  # noqa: ANN201
-        try_blocks = [stm for stm in ast.iter_child_nodes(node) if isinstance(stm, ast.Try)]
-
-        if len(try_blocks) > 1:
-            _, *violation_blocks = try_blocks
-            self._mark_violation(*violation_blocks)
-
-        self.generic_visit(node)
+    def visit_FunctionDef(self, node: ast.FunctionDef):
+        """TODO: Implement this function"""
+        pass
 
 
 class CallRaiseVanillaAnalyzer(BaseRaiseCallableAnalyzer):
