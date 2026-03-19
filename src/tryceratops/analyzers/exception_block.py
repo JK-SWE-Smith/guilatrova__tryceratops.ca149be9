@@ -136,7 +136,7 @@ class LogObjectAnalyzer(BaseAnalyzer):
                 if isinstance(possible_log_node, ast.Attribute):
                     object_method = possible_log_node.attr
 
-                    if object_method == "exception":
+                    if object_method == "error":
                         self._check_args(possible_log_wrap.args)
 
     @visit_error_handler

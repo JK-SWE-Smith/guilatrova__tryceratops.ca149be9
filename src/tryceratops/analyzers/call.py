@@ -41,11 +41,7 @@ class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
                     self._mark_violation(node)
 
             if isinstance(first_arg, ast.JoinedStr):
-                for f_string_part in first_arg.values:
-                    if isinstance(f_string_part, ast.Constant):
-                        if isinstance(f_string_part.value, str):
-                            if WHITESPACE in f_string_part.value:
-                                self._mark_violation(node)
+                pass
 
 
 class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
