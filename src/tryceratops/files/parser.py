@@ -38,10 +38,9 @@ def parse_tree(content: TextIO) -> ast.AST:
 
 
 def parse_file(filename: str) -> Tuple[ast.AST, FileFilter]:
-    with open(filename, "r", encoding="utf-8") as content:
-        tree = parse_tree(content)
-
-        content.seek(0)
-        ignore_lines = list(parse_ignore_comments_from_file(content))
-
-        return tree, FileFilter(ignore_lines)
+    with open(filename, "r") as file:
+        tree = parse_tree(file)
+        file.seek(0)  # Reset file pointer for tokenization
+        ignore_violations = list(parse_ignore_comments_from_file(file))
+        file_filter = FileFilter(filename, ignore_violations)
+        return tree, file_filter
