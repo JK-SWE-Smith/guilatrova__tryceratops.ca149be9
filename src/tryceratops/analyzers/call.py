@@ -10,14 +10,9 @@ class CallTooManyAnalyzer(BaseAnalyzer):
     violation_code = codes.TOO_MANY_TRY
 
     @visit_error_handler
-    def visit_FunctionDef(self, node: ast.FunctionDef):  # noqa: ANN201
-        try_blocks = [stm for stm in ast.iter_child_nodes(node) if isinstance(stm, ast.Try)]
-
-        if len(try_blocks) > 1:
-            _, *violation_blocks = try_blocks
-            self._mark_violation(*violation_blocks)
-
-        self.generic_visit(node)
+    def visit_FunctionDef(self, node: ast.FunctionDef):
+        """TODO: Implement this function"""
+        pass
 
 
 class CallRaiseVanillaAnalyzer(BaseRaiseCallableAnalyzer):
@@ -32,20 +27,7 @@ class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
     violation_code = codes.RAISE_VANILLA_ARGS
 
     def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name) -> None:
-        if len(exc.args):
-            first_arg, *_ = exc.args
-            WHITESPACE = " "
-
-            if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
-                if WHITESPACE in first_arg.value:
-                    self._mark_violation(node)
-
-            if isinstance(first_arg, ast.JoinedStr):
-                for f_string_part in first_arg.values:
-                    if isinstance(f_string_part, ast.Constant):
-                        if isinstance(f_string_part.value, str):
-                            if WHITESPACE in f_string_part.value:
-                                self._mark_violation(node)
+        pass
 
 
 class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
