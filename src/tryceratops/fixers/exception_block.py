@@ -54,7 +54,7 @@ class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
         else:
             fix_offset = endline - 1
             guilty_line = all_lines[fix_offset]
-            new_line = re.sub(r"(\))(.*)", rf"\1 from {exception_name}\2", guilty_line)
+            new_line = re.sub(r"(\))(.*)", rf"\1\2 from {exception_name}", guilty_line)
 
         all_lines[fix_offset] = new_line
 
