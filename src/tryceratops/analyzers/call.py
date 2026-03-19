@@ -10,14 +10,19 @@ class CallTooManyAnalyzer(BaseAnalyzer):
     violation_code = codes.TOO_MANY_TRY
 
     @visit_error_handler
-    def visit_FunctionDef(self, node: ast.FunctionDef):  # noqa: ANN201
-        try_blocks = [stm for stm in ast.iter_child_nodes(node) if isinstance(stm, ast.Try)]
+    def visit_FunctionDef(self, node: ast.FunctionDef):
+        """Detect functions with too many try blocks."""
+        try_blocks = self._count_try_blocks(node)
+        if try_blocks >= 3:
+            self._mark_violation(node)
 
-        if len(try_blocks) > 1:
-            _, *violation_blocks = try_blocks
-            self._mark_violation(*violation_blocks)
-
-        self.generic_visit(node)
+    def _count_try_blocks(self, node: ast.AST) -> int:
+        """Count the number of try blocks in a function."""
+        count = 0
+        for child in ast.walk(node):
+            if isinstance(child, ast.Try):
+                count += 1
+        return count
 
 
 class CallRaiseVanillaAnalyzer(BaseRaiseCallableAnalyzer):
