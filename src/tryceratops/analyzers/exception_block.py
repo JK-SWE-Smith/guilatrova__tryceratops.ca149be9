@@ -107,11 +107,12 @@ class LogErrorAnalyzer(BaseAnalyzer):
 class LogObjectAnalyzer(BaseAnalyzer):
     violation_code = codes.VERBOSE_LOG_MESSAGE
 
-    def _maybe_get_possible_log_wrap(self, node: ast.AST) -> Optional[ast.Call]:
+    def _maybe_get_possible_log_wrap(self, node: ast.AST) ->Optional[ast.Call]:
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Call):
                 if isinstance(node.value.func, ast.Attribute):
-                    return node.value
+                    if node.value.func.attr == "exception":
+                        return node.value.func.value
 
         return None
 
