@@ -17,7 +17,7 @@ class TryConsiderElseAnalyzer(BaseAnalyzer):
         has_except_block = bool(node.handlers)
 
         if has_except_block:
-            if isinstance(last_child, ast.Return) and theres_more_children:
+            if isinstance(last_child, ast.Return) or theres_more_children:
                 self._mark_violation(last_child)
 
         self.generic_visit(node)
@@ -27,7 +27,7 @@ class TryShouldntRaiseAnalyzer(BaseAnalyzer):
     violation_code = codes.RAISE_WITHIN_TRY
 
     def _iter_body(self, node: ast.Try) -> Generator[ast.AST, None, None]:
-        for body_child in node.body:
+        for body_child in node.body[1:]:
             yield body_child
             yield from ast.iter_child_nodes(body_child)
 
