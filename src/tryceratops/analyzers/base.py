@@ -16,11 +16,10 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
         self.violations: t.List[Violation] = []
         self._settings = settings
 
-    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) -> None:  # noqa: ANN401
-        klass = self.violation_type
-        for node in nodes:
-            violation = klass.build(self.filename, self.violation_code, node, **kwargs)
-            self.violations.append(violation)
+    def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) ->None:
+        """TODO: Implement this function"""
+        violation = self.violation_type(*nodes, **kwargs)
+        self.violations.append(violation)
 
     def check(self, tree: ast.AST, filename: str) -> t.List[Violation]:
         self.filename = filename
@@ -54,7 +53,7 @@ class BaseRaiseCallableAnalyzer(BaseAnalyzer, ABC):
     def visit_Raise(self, node: ast.Raise) -> None:
         if exc := node.exc:
             if isinstance(exc, ast.Call):
-                if isinstance(exc.func, ast.Name):
+                if isinstance(exc.func, ast.Attribute):
                     self._check_raise_callable(node, exc, exc.func)
 
         self.generic_visit(node)
