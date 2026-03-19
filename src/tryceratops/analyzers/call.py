@@ -91,37 +91,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
 
         for if_stmt in ifs_stmt:
             test = if_stmt.test  # type: ignore
-            if isinstance(test, ast.Name):
-                if assignment := self.assignments_from_calls.get(test.id):
-                    if hasattr(assignment.value.func, "id"):  # type: ignore
-                        callable_name = assignment.value.func.id  # type: ignore
-                        msg = rawmsg.format(callable_name)
-                        self.violations.append(
-                            Violation(
-                                code,
-                                if_stmt.lineno,
-                                if_stmt.col_offset,
-                                msg,
-                                self.filename,
-                                if_stmt,
-                            )
-                        )
-            elif isinstance(test, ast.UnaryOp):
-                if isinstance(test.operand, ast.Name):
-                    if assignment := self.assignments_from_calls.get(test.operand.id):
-                        if hasattr(assignment.value.func, "id"):  # type: ignore
-                            callable_name = assignment.value.func.id  # type: ignore
-                            msg = rawmsg.format(callable_name)
-                            self.violations.append(
-                                Violation(
-                                    code,
-                                    if_stmt.lineno,
-                                    if_stmt.col_offset,
-                                    msg,
-                                    self.filename,
-                                    if_stmt,
-                                )
-                            )
 
     def _scan_deeper(self, node: StmtBodyProtocol, may_contain_violations: bool) -> None:
         self._scan_assignments(node)
