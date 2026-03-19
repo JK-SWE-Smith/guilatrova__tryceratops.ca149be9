@@ -12,9 +12,10 @@ from .exceptions import AnalyzerVisitException
 class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
     violation_type: t.Type[Violation] = Violation
 
-    def __init__(self, settings: t.Optional[GlobalSettings] = None) -> None:
-        self.violations: t.List[Violation] = []
-        self._settings = settings
+    def __init__(self, settings: t.Optional[GlobalSettings]=None) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
+        self.settings = settings
 
     def _mark_violation(self, *nodes: ast.AST, **kwargs: t.Any) -> None:  # noqa: ANN401
         klass = self.violation_type
