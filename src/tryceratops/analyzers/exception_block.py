@@ -85,21 +85,27 @@ class LogErrorAnalyzer(BaseAnalyzer):
     violation_code = codes.USE_LOGGING_EXCEPTION
 
     def _maybe_get_possible_log_node(self, node: ast.AST) -> Optional[ast.Attribute]:
-        if isinstance(node, ast.Expr):
-            if isinstance(node.value, ast.Call):
-                if isinstance(node.value.func, ast.Attribute):
-                    return node.value.func
-
+        """Check if node is a logging call with exc_info=True that should use logger.exception()"""
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Attribute):
+                # Check if it's a logging method call (logging.info, logging.error, etc.)
+                if isinstance(node.func.value, ast.Name):
+                    if node.func.value.id == "logging":
+                        # Check if exc_info=True is in the arguments
+                        for keyword in node.keywords:
+                            if keyword.arg == "exc_info":
+                                if isinstance(keyword.value, ast.Constant) and keyword.value.value is True:
+                                    return node.func
+                                elif isinstance(keyword.value, ast.NameConstant) and keyword.value.value is True:
+                                    return node.func
         return None
 
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        for stm in ast.walk(node):
-            if possible_log_node := self._maybe_get_possible_log_node(stm):
-                object_method = possible_log_node.attr
-
-                if object_method == "error":
-                    self._mark_violation(possible_log_node)
+        """Visit exception handler to find logging calls that should use logger.exception()"""
+        for child in ast.walk(node):
+            if log_node := self._maybe_get_possible_log_node(child):
+                self._mark_violation(log_node)
 
         self.generic_visit(node)
 
