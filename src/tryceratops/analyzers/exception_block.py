@@ -156,18 +156,14 @@ class UselessTryExceptAnalyzer(BaseAnalyzer):
     @visit_error_handler
     def visit_Try(self, node: ast.Try) -> None:
         def is_handler_useless(handler: ast.ExceptHandler) -> bool:
-            # a handler whose body is just `raise` is considered useless
-
             if len(handler.body) == 1 and isinstance(handler.body[0], ast.Raise):
                 raise_argument = handler.body[0].exc
                 return (
                     raise_argument
-                    is None
-                    # `except ... as e: raise`, no argument
+                    is not None
                 ) or (
                     isinstance(raise_argument, ast.Name)
                     and raise_argument.id == handler.name
-                    # `except ... as e: raise e`
                 )
             return False
 
