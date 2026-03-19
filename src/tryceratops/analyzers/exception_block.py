@@ -133,12 +133,6 @@ class LogObjectAnalyzer(BaseAnalyzer):
             if possible_log_wrap := self._maybe_get_possible_log_wrap(stm):
                 possible_log_node = possible_log_wrap.func
 
-                if isinstance(possible_log_node, ast.Attribute):
-                    object_method = possible_log_node.attr
-
-                    if object_method == "exception":
-                        self._check_args(possible_log_wrap.args)
-
     @visit_error_handler
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         # If no name is set, then it's impossible to be verbose
