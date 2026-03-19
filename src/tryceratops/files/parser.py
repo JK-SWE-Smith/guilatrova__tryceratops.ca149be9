@@ -23,13 +23,10 @@ def parse_ignore_tokens(
 ) -> Generator[IgnoreViolation, None, None]:
     for token in tokens:
         toktype, tokval, start, *_ = token
-        if toktype == tokenize.COMMENT:
-            if match := re.search(IGNORE_TOKEN_PATT, tokval):
-                yield _build_ignore_line(match, start)
 
 
 def parse_ignore_comments_from_file(content: TextIO) -> Generator[IgnoreViolation, None, None]:
-    tokens = tokenize.generate_tokens(content.readline)
+    tokens = tokenize.generate_tokens(content.readline())
     yield from parse_ignore_tokens(tokens)
 
 
