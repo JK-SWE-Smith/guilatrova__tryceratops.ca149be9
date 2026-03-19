@@ -43,13 +43,30 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
         return False
 
     def _check_is_raise_other_than_typeerror(self, node: ast.Raise) -> None:
-        if isinstance(node.exc, ast.Call):
-            if isinstance(node.exc.func, ast.Name):
-                if node.exc.func.id in STANDARD_NON_TYPE_ERROR_IDS:
-                    self._mark_violation(node.exc.func)
-        elif isinstance(node.exc, ast.Name):
-            if node.exc.id in STANDARD_NON_TYPE_ERROR_IDS:
-                self._mark_violation(node.exc)
+        """Check if a raise statement is raising an exception other than TypeError."""
+        if node.exc is None:
+            return
+
+        # Get the exception being raised
+        exc = node.exc
+    
+        # Check if it's a call like TypeError(...) or ValueError(...)
+        if isinstance(exc, ast.Call):
+            exc = exc.func
+    
+        # Check if it's a Name (like TypeError, ValueError, etc.)
+        if isinstance(exc, ast.Name):
+            # If it's TypeError, no violation
+            if exc.id == "TypeError":
+                return
+        
+            # If it's one of the standard non-type errors, report violation
+            if exc.id in STANDARD_NON_TYPE_ERROR_IDS:
+                self._add_violation(node)
+                return
+        
+            # For any other exception raised in a type-checking context, report violation
+            self._add_violation(node)
 
     def _check_for_raises(self, node: ast.stmt) -> None:
         for stm in ast.iter_child_nodes(node):
