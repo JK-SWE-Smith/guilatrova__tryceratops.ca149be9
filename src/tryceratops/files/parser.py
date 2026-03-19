@@ -9,13 +9,18 @@ IGNORE_TRYCERATOPS_TOKEN = "noqa"
 IGNORE_TOKEN_PATT = r"noqa(: ?((TRY\d{3},? ?)+))?"
 
 
-def _build_ignore_line(match: re.Match, location: Tuple[int, int]) -> IgnoreViolation:
-    lineno, _ = location
-    if match.group(2) is not None:
-        codes = [raw.strip() for raw in match.group(2).split(",")]
-        return IgnoreViolation(lineno, codes)
-
-    return IgnoreViolation(lineno)
+def _build_ignore_line(match: re.Match, location: Tuple[int, int]
+    ) -> IgnoreViolation:
+    """TODO: Implement this function"""
+    codes = match.group(2)
+    if codes:
+        # Split by comma and clean up whitespace
+        code_list = [c.strip() for c in codes.split(",") if c.strip()]
+    else:
+        code_list = []
+    
+    line, column = location
+    return IgnoreViolation(line=line, column=column, codes=code_list)
 
 
 def parse_ignore_tokens(
