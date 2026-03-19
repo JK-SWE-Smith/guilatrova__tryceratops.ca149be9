@@ -11,15 +11,18 @@ class TryConsiderElseAnalyzer(BaseAnalyzer):
 
     @visit_error_handler
     def visit_Try(self, node: ast.Try) -> None:
-        *_, last_child = node.body
-        theres_more_children = len(node.body) > 1
-
-        has_except_block = bool(node.handlers)
-
-        if has_except_block:
-            if isinstance(last_child, ast.Return) and theres_more_children:
-                self._mark_violation(last_child)
-
+        """TODO: Implement this function"""
+        # Only consider if there are exception handlers
+        if not node.handlers:
+            return
+    
+        # If there's already an else block, no need to suggest one
+        if node.orelse:
+            return
+    
+        # Mark the violation on the try node itself
+        self._mark_violation(node)
+    
         self.generic_visit(node)
 
 
