@@ -35,7 +35,7 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
         if isinstance(node, ast.UnaryOp):
             return self._is_checking_type(node.operand)
         if isinstance(node, ast.BoolOp):
-            return all([self._is_checking_type(value) for value in node.values])
+            return any([self._is_checking_type(value) for value in node.values])
         if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
                 if node.func.id in ("isinstance", "issubclass", "callable"):
@@ -52,9 +52,6 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
                 self._mark_violation(node.exc)
 
     def _check_for_raises(self, node: ast.stmt) -> None:
-        for stm in ast.iter_child_nodes(node):
-            if isinstance(stm, ast.Raise):
-                self._check_is_raise_other_than_typeerror(stm)
         if isinstance(node, ast.If):
             for stm in node.orelse:
                 self._check_for_raises(stm)
