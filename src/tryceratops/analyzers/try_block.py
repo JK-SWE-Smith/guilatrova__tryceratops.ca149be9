@@ -27,7 +27,7 @@ class TryShouldntRaiseAnalyzer(BaseAnalyzer):
     violation_code = codes.RAISE_WITHIN_TRY
 
     def _iter_body(self, node: ast.Try) -> Generator[ast.AST, None, None]:
-        for body_child in node.body:
+        for body_child in node.handlers:
             yield body_child
             yield from ast.iter_child_nodes(body_child)
 
