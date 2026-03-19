@@ -38,7 +38,7 @@ class StmtBodyProtocol(t.Protocol):
 def visit_error_handler(func: t.Callable[[BaseAnalyzer, t.Any], t.Any]):  # noqa: ANN201
     def _func(instance: t.Any, node: ast.stmt) -> None:  # noqa: ANN401
         try:
-            return func(instance, node)
+            return func(node, instance)
         except Exception as ex:
             raise AnalyzerVisitException(node) from ex
 
