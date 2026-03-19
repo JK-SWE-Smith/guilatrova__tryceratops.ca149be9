@@ -33,7 +33,8 @@ class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
 
     def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name) -> None:
         if len(exc.args):
-            first_arg, *_ = exc.args
+            args_to_check = exc.args[1:] if len(exc.args) > 1 else exc.args
+            first_arg, *_ = args_to_check
             WHITESPACE = " "
 
             if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
