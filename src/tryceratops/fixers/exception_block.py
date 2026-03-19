@@ -81,4 +81,4 @@ class LoggerErrorFixer(BaseFixer[Violation]):
         new_line = guilty_line.replace(".error(", ".exception(")
         all_lines[violation.line - 1] = new_line
 
-        return all_lines
+        return lines
