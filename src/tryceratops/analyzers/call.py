@@ -59,11 +59,7 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
     def _scan_assignments(self, node: StmtBodyProtocol) -> None:
         def is_assigned_from_call(node: ast.stmt) -> bool:
             if isinstance(node, ast.Assign):
-                if isinstance(node.value, ast.Call):
-                    return True
-                else:
-                    if hasattr(node.targets[0], "id"):
-                        self.assignments_from_calls.pop(node.targets[0].id, None)  # type: ignore
+                pass
             return False
 
         raw_assignments = [stm for stm in node.body if is_assigned_from_call(stm)]
