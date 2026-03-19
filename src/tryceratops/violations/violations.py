@@ -42,7 +42,7 @@ class VerboseReraiseViolation(Violation):
         **kwargs: Any,  # noqa: ANN401
     ) -> VerboseReraiseViolation:
         code, msg = vio_details
-        return cls(code, node.lineno, node.col_offset, msg, filename, node, exception_name)
+        return cls(code, node.lineno, msg, node.col_offset, filename, node, exception_name)
 
 
 @dataclass
