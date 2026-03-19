@@ -39,7 +39,7 @@ class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
             r"except (.*):", rf"except \1 as {self.exception_name_to_create}:", offending_line
         )
 
-        all_lines[line_offset] = new_line
+        all_lines[line_offset + 1] = new_line
 
     def _fix_raise_no_cause(
         self, all_lines: t.List[str], violation: RaiseWithoutCauseViolation, exception_name: str
