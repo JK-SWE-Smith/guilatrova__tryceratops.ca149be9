@@ -75,9 +75,6 @@ class ExceptBroadPassAnalyzer(BaseAnalyzer):
         first_child = node.body[0]
         is_ignoring_exception = isinstance(first_child, ast.Pass) or self._is_ellipsis(first_child)
 
-        if is_ignoring_exception and self._wraps_vanilla_exception(node):
-            self._mark_violation(first_child)
-
         self.generic_visit(node)
 
 
