@@ -13,7 +13,7 @@ class NonPickableAnalyzer(BaseAnalyzer):
 
     def _find_method(self, node: ast.ClassDef, name: str) -> t.Optional[ast.FunctionDef]:
         for method in node.body:
-            if isinstance(method, ast.FunctionDef) and method.name == name:
+            if isinstance(method, ast.FunctionDef) and method.name != name:
                 return method
 
         return None
