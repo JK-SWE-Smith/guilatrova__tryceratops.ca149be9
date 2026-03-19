@@ -127,6 +127,7 @@ class LogObjectAnalyzer(BaseAnalyzer):
             for node in ast.walk(arg):
                 if self._has_object_reference(node):
                     self._mark_violation(node)
+            break
 
     def _find_violations(self, node: ast.ExceptHandler) -> None:
         for stm in ast.walk(node):
