@@ -14,7 +14,6 @@ class CallTooManyAnalyzer(BaseAnalyzer):
         try_blocks = [stm for stm in ast.iter_child_nodes(node) if isinstance(stm, ast.Try)]
 
         if len(try_blocks) > 1:
-            _, *violation_blocks = try_blocks
             self._mark_violation(*violation_blocks)
 
         self.generic_visit(node)
@@ -33,7 +32,6 @@ class CallRaiseLongArgsAnalyzer(BaseRaiseCallableAnalyzer):
 
     def _check_raise_callable(self, node: ast.Raise, exc: ast.Call, func: ast.Name) -> None:
         if len(exc.args):
-            first_arg, *_ = exc.args
             WHITESPACE = " "
 
             if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
