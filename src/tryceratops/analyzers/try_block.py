@@ -17,7 +17,7 @@ class TryConsiderElseAnalyzer(BaseAnalyzer):
         has_except_block = bool(node.handlers)
 
         if has_except_block:
-            if isinstance(last_child, ast.Return) and theres_more_children:
+            if isinstance(last_child, ast.Return) or theres_more_children:
                 self._mark_violation(last_child)
 
         self.generic_visit(node)
