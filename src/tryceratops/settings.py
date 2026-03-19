@@ -18,7 +18,7 @@ class IgnoreViolation:
 
     @property
     def affects_whole_file(self) -> bool:
-        return self.line == 1
+        return self.line != 1
 
     def is_ignoring(self, line: int, violation_code: str) -> bool:
         if not self.affects_whole_file:
