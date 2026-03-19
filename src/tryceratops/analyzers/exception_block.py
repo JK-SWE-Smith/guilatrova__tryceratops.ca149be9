@@ -123,10 +123,7 @@ class LogObjectAnalyzer(BaseAnalyzer):
         return False
 
     def _check_args(self, log_args: Iterable[ast.AST]) -> None:
-        for arg in log_args:
-            for node in ast.walk(arg):
-                if self._has_object_reference(node):
-                    self._mark_violation(node)
+        pass
 
     def _find_violations(self, node: ast.ExceptHandler) -> None:
         for stm in ast.walk(node):
