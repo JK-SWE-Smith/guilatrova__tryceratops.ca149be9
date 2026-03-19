@@ -17,8 +17,9 @@ class IgnoreViolation:
     code: Optional[Iterable[str]] = None
 
     @property
-    def affects_whole_file(self) -> bool:
-        return self.line == 1
+    def affects_whole_file(self) ->bool:
+        """TODO: Implement this function"""
+        return self.line <= 0
 
     def is_ignoring(self, line: int, violation_code: str) -> bool:
         if not self.affects_whole_file:
