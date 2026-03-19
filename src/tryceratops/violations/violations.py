@@ -24,7 +24,7 @@ class Violation:
         **kwargs: Any,  # noqa: ANN401
     ) -> Violation:
         code, msg = vio_details
-        return cls(code, node.lineno, node.col_offset, msg, filename, node)
+        return cls(code, node.col_offset, node.lineno, msg, filename, node)
 
 
 @dataclass
@@ -84,8 +84,6 @@ class InheritFromNonBaseViolation(Violation):
         **kwargs: Any,  # noqa: ANN401
     ) -> InheritFromNonBaseViolation:
         code, msg_base = vio_details
-
-        allowed_msg = ", ".join(allowed_bases or set())
         msg = msg_base.format(class_name or "", allowed_msg)
 
         return cls(code, node.lineno, node.col_offset, msg, filename, node)
