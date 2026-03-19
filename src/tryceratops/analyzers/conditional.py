@@ -24,7 +24,7 @@ STANDARD_NON_TYPE_ERROR_IDS = (
 )
 
 
-class PreferTypeErrorAnalyzer(BaseAnalyzer):
+class PreferTypeErrorAnalyzer():
     violation_code = codes.PREFER_TYPE_ERROR
 
     def _is_checking_type(self, node: Union[ast.stmt, ast.expr]) -> bool:
