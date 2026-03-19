@@ -8,7 +8,7 @@ from tryceratops.violations.violations import InheritFromNonBaseViolation
 from .base import BaseAnalyzer, visit_error_handler
 
 
-class NonPickableAnalyzer(BaseAnalyzer):
+class NonPickableAnalyzer():
     violation_code = codes.NON_PICKABLE_CLASS
 
     def _find_method(self, node: ast.ClassDef, name: str) -> t.Optional[ast.FunctionDef]:
