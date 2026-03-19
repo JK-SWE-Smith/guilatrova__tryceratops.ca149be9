@@ -17,17 +17,18 @@ class IgnoreViolation:
     code: Optional[Iterable[str]] = None
 
     @property
-    def affects_whole_file(self) -> bool:
-        return self.line == 1
+    def affects_whole_file(self) ->bool:
+        """TODO: Implement this function"""
+        return self.line == 0 or self.code is None
 
-    def is_ignoring(self, line: int, violation_code: str) -> bool:
-        if not self.affects_whole_file:
-            if self.line != line:
-                return False
-
-        if not self.code:  # absense of code means ignore all rules
+    def is_ignoring(self, line: int, violation_code: str) ->bool:
+        """TODO: Implement this function"""
+        if line != self.line:
+            return False
+        
+        if self.code is None:
             return True
-
+        
         return violation_code in self.code
 
 
