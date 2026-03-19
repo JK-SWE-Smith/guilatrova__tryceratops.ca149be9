@@ -47,36 +47,35 @@ class ExceptVerboseReraiseAnalyzer(BaseAnalyzer):
 class ExceptBroadPassAnalyzer(BaseAnalyzer):
     violation_code = codes.IGNORING_EXCEPTION
 
-    def _is_vanilla_exception(self, node: ast.expr) -> bool:
+    def _is_vanilla_exception(self, node: ast.expr) ->bool:
+        """Check if the exception is a vanilla Exception or BaseException."""
         if isinstance(node, ast.Name):
-            return node.id == "Exception"
+            return node.id in ("Exception", "BaseException")
         return False
 
-    def _wraps_vanilla_exception(self, node: ast.ExceptHandler) -> bool:
-        if isinstance(node.type, ast.Name):
-            return self._is_vanilla_exception(node.type)
+    def _wraps_vanilla_exception(self, node: ast.ExceptHandler) ->bool:
+        """Check if the handler catches a vanilla exception."""
+        if node.type is None:
+            return False
+        return self._is_vanilla_exception(node.type)
 
-        elif isinstance(node.type, ast.Tuple):
-            return any(
-                [self._is_vanilla_exception(includedtype) for includedtype in node.type.elts]
-            )
-
-        return False
-
-    def _is_ellipsis(self, node: ast.stmt) -> bool:
+    def _is_ellipsis(self, node: ast.stmt) ->bool:
+        """Check if a statement is pass or ... (ellipsis)."""
+        if isinstance(node, ast.Pass):
+            return True
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Constant):
-                return node.value.value == ...
-
+                if node.value.value is ...:
+                    return True
         return False
 
     @visit_error_handler
-    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        first_child = node.body[0]
-        is_ignoring_exception = isinstance(first_child, ast.Pass) or self._is_ellipsis(first_child)
-
-        if is_ignoring_exception and self._wraps_vanilla_exception(node):
-            self._mark_violation(first_child)
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) ->None:
+        """Check for broad exception catching with pass/ellipsis."""
+        if self._wraps_vanilla_exception(node):
+            # Check if all statements in the body are ellipsis (pass or ...)
+            if all(self._is_ellipsis(stm) for stm in node.body):
+                self._mark_violation(node)
 
         self.generic_visit(node)
 
