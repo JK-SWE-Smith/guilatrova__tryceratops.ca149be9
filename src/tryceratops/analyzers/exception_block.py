@@ -16,8 +16,6 @@ class ExceptReraiseWithoutCauseAnalyzer(BaseAnalyzer):
             if isinstance(node, ast.Raise):
                 return isinstance(node.exc, ast.Call) and node.cause is None
             return False
-
-        reraises_no_cause = [stm for stm in ast.walk(node) if is_raise_without_cause(stm)]
         self._mark_violation(*reraises_no_cause, exception_name=node.name, except_node=node)
 
         self.generic_visit(node)
