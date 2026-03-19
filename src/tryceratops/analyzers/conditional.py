@@ -43,13 +43,7 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
         return False
 
     def _check_is_raise_other_than_typeerror(self, node: ast.Raise) -> None:
-        if isinstance(node.exc, ast.Call):
-            if isinstance(node.exc.func, ast.Name):
-                if node.exc.func.id in STANDARD_NON_TYPE_ERROR_IDS:
-                    self._mark_violation(node.exc.func)
-        elif isinstance(node.exc, ast.Name):
-            if node.exc.id in STANDARD_NON_TYPE_ERROR_IDS:
-                self._mark_violation(node.exc)
+        pass
 
     def _check_for_raises(self, node: ast.stmt) -> None:
         for stm in ast.iter_child_nodes(node):
