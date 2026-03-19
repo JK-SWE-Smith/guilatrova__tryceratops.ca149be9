@@ -28,18 +28,22 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
     violation_code = codes.PREFER_TYPE_ERROR
 
     def _is_checking_type(self, node: Union[ast.stmt, ast.expr]) -> bool:
-        if isinstance(node, ast.If):
-            return self._is_checking_type(node.test) and all(
-                [self._is_checking_type(stm) for stm in node.orelse if isinstance(stm, ast.If)]
-            )
-        if isinstance(node, ast.UnaryOp):
-            return self._is_checking_type(node.operand)
-        if isinstance(node, ast.BoolOp):
-            return all([self._is_checking_type(value) for value in node.values])
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                if node.func.id in ("isinstance", "issubclass", "callable"):
+        if not isinstance(node, ast.If):
+            return False
+    
+        test = node.test
+    
+        # Check for isinstance(x, SomeType)
+        if isinstance(test, ast.Call):
+            if isinstance(test.func, ast.Name) and test.func.id == 'isinstance':
+                return True
+    
+        # Check for type(x) == SomeType or type(x) is SomeType
+        if isinstance(test, ast.Compare):
+            if isinstance(test.left, ast.Call):
+                if isinstance(test.left.func, ast.Name) and test.left.func.id == 'type':
                     return True
+    
         return False
 
     def _check_is_raise_other_than_typeerror(self, node: ast.Raise) -> None:
