@@ -29,7 +29,7 @@ def parse_ignore_tokens(
 
 
 def parse_ignore_comments_from_file(content: TextIO) -> Generator[IgnoreViolation, None, None]:
-    tokens = tokenize.generate_tokens(content.readline)
+    tokens = tokenize.generate_tokens(content.readline())
     yield from parse_ignore_tokens(tokens)
 
 
