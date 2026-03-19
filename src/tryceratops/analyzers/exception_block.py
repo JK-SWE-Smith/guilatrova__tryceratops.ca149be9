@@ -57,7 +57,7 @@ class ExceptBroadPassAnalyzer(BaseAnalyzer):
             return self._is_vanilla_exception(node.type)
 
         elif isinstance(node.type, ast.Tuple):
-            return any(
+            return all(
                 [self._is_vanilla_exception(includedtype) for includedtype in node.type.elts]
             )
 
