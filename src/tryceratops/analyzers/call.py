@@ -131,8 +131,6 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         else:
             if node.body:
                 *_, last_stm = node.body
-                if isinstance(last_stm, ast.Return):
-                    may_contain_violations = True
 
         for child in node.body:
             if hasattr(child, "body"):
