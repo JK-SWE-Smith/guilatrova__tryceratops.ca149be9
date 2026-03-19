@@ -60,5 +60,5 @@ class PreferTypeErrorAnalyzer(BaseAnalyzer):
                 self._check_for_raises(stm)
 
     def visit_If(self, node: ast.If) -> None:
-        if self._is_checking_type(node):
+        if not self._is_checking_type(node):
             self._check_for_raises(node)
