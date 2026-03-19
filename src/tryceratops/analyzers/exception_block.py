@@ -155,21 +155,45 @@ class UselessTryExceptAnalyzer(BaseAnalyzer):
 
     @visit_error_handler
     def visit_Try(self, node: ast.Try) -> None:
-        def is_handler_useless(handler: ast.ExceptHandler) -> bool:
-            # a handler whose body is just `raise` is considered useless
-
-            if len(handler.body) == 1 and isinstance(handler.body[0], ast.Raise):
-                raise_argument = handler.body[0].exc
-                return (
-                    raise_argument
-                    is None
-                    # `except ... as e: raise`, no argument
-                ) or (
-                    isinstance(raise_argument, ast.Name)
-                    and raise_argument.id == handler.name
-                    # `except ... as e: raise e`
-                )
-            return False
+        def is_handler_useless(handler: ast.ExceptHandler) ->bool:
+            """TODO: Implement this function"""
+            # If there's no name, it's a catch-all handler, which could be useless
+            # but we need to check the body
+    
+            def is_pass_or_ellipsis(node: ast.stmt) -> bool:
+                if isinstance(node, ast.Pass):
+                    return True
+                if isinstance(node, ast.Expr):
+                    if isinstance(node.value, ast.Constant):
+                        return node.value.value == ...
+                return False
+    
+            def is_verbose_reraise(node: ast.AST, name: str) -> bool:
+                if isinstance(node, ast.Raise) and isinstance(node.exc, ast.Name):
+                    return node.exc.id == name
+                return False
+    
+            def is_raise_without_cause(node: ast.AST) -> bool:
+                if isinstance(node, ast.Raise):
+                    return isinstance(node.exc, ast.Call) and node.cause is None
+                return False
+    
+            # If no name is set, we can't have verbose reraise, but we can still
+            # have pass/ellipsis or raise without cause
+            if handler.name is None:
+                # Only check for pass/ellipsis or raise without cause
+                for stmt in handler.body:
+                    if not (is_pass_or_ellipsis(stmt) or is_raise_without_cause(stmt)):
+                        return False
+                return True
+            else:
+                # Check all three cases
+                for stmt in handler.body:
+                    if not (is_pass_or_ellipsis(stmt) or 
+                            is_verbose_reraise(stmt, handler.name) or 
+                            is_raise_without_cause(stmt)):
+                        return False
+                return True
 
         if node.handlers and all(is_handler_useless(handler) for handler in node.handlers):
             # the `if node.handlers` is for allowing try-finally cases, without except
