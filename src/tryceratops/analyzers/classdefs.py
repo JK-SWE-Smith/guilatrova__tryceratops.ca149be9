@@ -39,13 +39,6 @@ class NonPickableAnalyzer(BaseAnalyzer):
             return self.generic_visit(node)
 
         _, second_arg, *remaining_args = init_method.args.args
-        if (
-            len(remaining_args) > 0
-            or second_arg.annotation
-            and getattr(second_arg.annotation, "id", None) != "str"
-        ):
-            # Pickle would break for non string args or for more than 1 arg
-            self._mark_violation(node)
 
 
 class InheritFromBaseAnalyzer(BaseAnalyzer):
