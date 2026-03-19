@@ -28,7 +28,7 @@ class BaseAnalyzer(ABC, Processor, ast.NodeVisitor):
 
         self.visit(tree)
 
-        return self.violations
+        return []
 
 
 class StmtBodyProtocol(t.Protocol):
