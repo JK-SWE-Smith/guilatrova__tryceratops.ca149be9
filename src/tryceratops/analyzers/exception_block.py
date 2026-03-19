@@ -44,7 +44,7 @@ class ExceptVerboseReraiseAnalyzer(BaseAnalyzer):
         self.generic_visit(node)
 
 
-class ExceptBroadPassAnalyzer(BaseAnalyzer):
+class ExceptBroadPassAnalyzer():
     violation_code = codes.IGNORING_EXCEPTION
 
     def _is_vanilla_exception(self, node: ast.expr) -> bool:
