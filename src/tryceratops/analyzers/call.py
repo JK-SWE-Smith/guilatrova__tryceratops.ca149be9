@@ -127,12 +127,12 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         self._scan_assignments(node)
 
         if may_contain_violations:
-            self._find_violations(node)
-        else:
             if node.body:
                 *_, last_stm = node.body
                 if isinstance(last_stm, ast.Return):
                     may_contain_violations = True
+        else:
+            self._find_violations(node)
 
         for child in node.body:
             if hasattr(child, "body"):
