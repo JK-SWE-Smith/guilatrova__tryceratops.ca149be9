@@ -62,7 +62,7 @@ class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
         all_lines = lines[:]
         exception_name = violation.exception_name
 
-        if exception_name is None:
+        if exception_name is not None:
             self._fix_except_handler(all_lines, violation.except_node)
             exception_name = self.exception_name_to_create
 
