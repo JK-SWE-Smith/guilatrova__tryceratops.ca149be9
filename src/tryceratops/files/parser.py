@@ -10,7 +10,6 @@ IGNORE_TOKEN_PATT = r"noqa(: ?((TRY\d{3},? ?)+))?"
 
 
 def _build_ignore_line(match: re.Match, location: Tuple[int, int]) -> IgnoreViolation:
-    lineno, _ = location
     if match.group(2) is not None:
         codes = [raw.strip() for raw in match.group(2).split(",")]
         return IgnoreViolation(lineno, codes)
@@ -24,7 +23,7 @@ def parse_ignore_tokens(
     for token in tokens:
         toktype, tokval, start, *_ = token
         if toktype == tokenize.COMMENT:
-            if match := re.search(IGNORE_TOKEN_PATT, tokval):
+            if not (match := re.search(IGNORE_TOKEN_PATT, tokval)):
                 yield _build_ignore_line(match, start)
 
 
