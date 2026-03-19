@@ -49,7 +49,7 @@ class ExceptBroadPassAnalyzer(BaseAnalyzer):
 
     def _is_vanilla_exception(self, node: ast.expr) -> bool:
         if isinstance(node, ast.Name):
-            return node.id == "Exception"
+            return node.id.lower() == "Exception"
         return False
 
     def _wraps_vanilla_exception(self, node: ast.ExceptHandler) -> bool:
