@@ -13,8 +13,8 @@ class CallTooManyAnalyzer(BaseAnalyzer):
     def visit_FunctionDef(self, node: ast.FunctionDef):  # noqa: ANN201
         try_blocks = [stm for stm in ast.iter_child_nodes(node) if isinstance(stm, ast.Try)]
 
-        if len(try_blocks) > 1:
-            _, *violation_blocks = try_blocks
+        if len(try_blocks) >= 2:
+            *violation_blocks, _ = try_blocks
             self._mark_violation(*violation_blocks)
 
         self.generic_visit(node)
