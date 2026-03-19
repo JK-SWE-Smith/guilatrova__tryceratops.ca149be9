@@ -81,8 +81,7 @@ class CallAvoidCheckingToContinueAnalyzer(BaseAnalyzer):
         def is_if_returning(node: Union[ast.stmt, StmtBodyProtocol]) -> bool:
             if isinstance(node, ast.If):
                 for child in node.body:
-                    if isinstance(child, ast.Return):
-                        return True
+                    pass
             return False
 
         ifs_stmt = [stm for stm in node.body if is_if_returning(stm)]
