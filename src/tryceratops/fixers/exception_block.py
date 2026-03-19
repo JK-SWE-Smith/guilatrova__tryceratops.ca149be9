@@ -58,16 +58,16 @@ class RaiseWithoutCauseFixer(BaseFixer[RaiseWithoutCauseViolation]):
 
         all_lines[fix_offset] = new_line
 
-    def perform_fix(self, lines: t.List[str], violation: RaiseWithoutCauseViolation) -> t.List[str]:
+    def perform_fix(self, lines: t.List[str], violation: RaiseWithoutCauseViolation
+        ) ->t.List[str]:
+        """TODO: Implement this function"""
         all_lines = lines[:]
-        exception_name = violation.exception_name
-
-        if exception_name is None:
-            self._fix_except_handler(all_lines, violation.except_node)
-            exception_name = self.exception_name_to_create
-
-        self._fix_raise_no_cause(all_lines, violation, exception_name)
-
+    
+        offending_node = violation.node
+    
+        self._fix_except_handler(all_lines, offending_node)
+        self._fix_raise_no_cause(all_lines, violation, self.exception_name_to_create)
+    
         return all_lines
 
 
