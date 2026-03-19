@@ -115,13 +115,6 @@ class LogObjectAnalyzer(BaseAnalyzer):
 
         return None
 
-    def _has_object_reference(self, node: ast.AST) -> bool:
-        if isinstance(node, ast.Name):
-            if node.id == self.exception_object_name:
-                return True
-
-        return False
-
     def _check_args(self, log_args: Iterable[ast.AST]) -> None:
         for arg in log_args:
             for node in ast.walk(arg):
