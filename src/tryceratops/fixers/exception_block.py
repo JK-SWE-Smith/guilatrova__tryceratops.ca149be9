@@ -15,13 +15,21 @@ from .base import BaseFixer
 class VerboseReraiseFixer(BaseFixer[VerboseReraiseViolation]):
     violation_code = codes.VERBOSE_RERAISE
 
-    def perform_fix(self, lines: t.List[str], violation: VerboseReraiseViolation) -> t.List[str]:
+    def perform_fix(self, lines: t.List[str], violation:
+        VerboseReraiseViolation) ->t.List[str]:
+        """TODO: Implement this function"""
         all_lines = lines[:]
-
-        guilty_line = all_lines[violation.line - 1]
-        new_line = re.sub(rf"raise {violation.exception_name}", "raise", guilty_line)
-        all_lines[violation.line - 1] = new_line
-
+        
+        # Get the line where the verbose re-raise occurs
+        line_offset = violation.line - 1
+        guilty_line = all_lines[line_offset]
+        
+        # Replace the verbose re-raise with a simple 'raise'
+        # This handles patterns like "raise SomeException()" or "raise SomeException"
+        new_line = re.sub(r"raise\s+\w+.*", "raise", guilty_line)
+        
+        all_lines[line_offset] = new_line
+        
         return all_lines
 
 
