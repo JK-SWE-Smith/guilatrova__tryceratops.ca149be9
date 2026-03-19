@@ -110,7 +110,7 @@ class LogObjectAnalyzer(BaseAnalyzer):
     def _maybe_get_possible_log_wrap(self, node: ast.AST) -> Optional[ast.Call]:
         if isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Call):
-                if isinstance(node.value.func, ast.Attribute):
+                if not isinstance(node.value.func, ast.Attribute):
                     return node.value
 
         return None
